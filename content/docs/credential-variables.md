@@ -66,7 +66,7 @@ Only your own variables are used, and folder default credentials never apply (an
 Open it from the **Credentials** link in the top navigation bar, or from the
 gear menu. The dialog:
 
-- Shows all credential variables used across entries the user has access to
+- Shows all credential variables used across entries the user has access to, including those in [folder default credentials](#folder-default-credentials) the entries borrow
 - Groups variables by domain prefix, with each group collapsible
 - Provides a filter box (shown once the list is long) to find a variable by name or domain
 - Indicates how many entries use each variable
@@ -78,7 +78,7 @@ gear menu. The dialog:
 
 The Connections page surfaces missing credentials before a connection fails:
 
-- A **"credentials needed"** pill marks entries that reference a variable you have not set yet.
+- A **"credentials needed"** pill marks entries that need a variable you have not set yet, whether the entry or its [folder default credentials](#folder-default-credentials) name it.
 - A dismissible banner reports how many credentials are still to set up. The dismissal is remembered across refreshes and only reappears if a genuinely new unset credential shows up.
 
 ## Graceful degradation
@@ -138,7 +138,7 @@ path "secret/metadata/rustguac/users/*" {
 |--------|------|------|-------------|
 | `GET` | `/api/me/credentials` | operator+ | List own saved variables (passwords masked) |
 | `PUT` | `/api/me/credentials` | operator+ | Save/update own variables |
-| `GET` | `/api/credential-variables` | operator+ | List all variables used across accessible entries |
+| `GET` | `/api/credential-variables` | operator+ | List all variables used across accessible entries, including those in the folder default credentials they borrow, each with `entry_count`, the number of entries that need it |
 
 ## Folder default credentials
 
@@ -168,7 +168,7 @@ At connect time, an entry with no password or private key of its own, and not se
 
 Entries covered by defaults list with `has_credentials: true` and `inherited_credentials: true`, and show a `[folder]` marker in Connections.
 
-A default password or username can be a credential variable such as `$tenant_password`. Defaults are applied before variables are resolved, so each user connects with their own value from My Credentials. The "credentials needed" marker in Connections only checks an entry's own fields, so it won't flag a variable that comes from a folder default.
+A default password or username can be a credential variable such as `$tenant_password`. Defaults are applied before variables are resolved, so each user connects with their own value from My Credentials. My Credentials lists these variables and the "credentials needed" marker in Connections flags them until set, as for variables in the entry itself.
 
 ### Covering entries that use credential variables
 

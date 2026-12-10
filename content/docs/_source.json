@@ -1,22 +1,22 @@
 {
   "repo": "sol1/rustguac",
-  "ref": "v1.15.3",
-  "commit": "76d044bb6e913b0b27ee9cd7edb69c174d186f65",
-  "version": "1.15.3",
-  "releaseDate": "2026-11-23T23:04:38Z",
-  "syncedAt": "2026-11-24T00:52:36.323Z",
+  "ref": "v1.15.4",
+  "commit": "8c0b405617bc45671830b1e4e50c08c8a8dca28e",
+  "version": "1.15.4",
+  "releaseDate": "2026-12-09T22:29:27Z",
+  "syncedAt": "2026-12-10T09:40:49.174Z",
   "files": {
     "api.md": {
-      "modified": "2026-11-23T22:46:24Z",
-      "sha256": "d48cdaa6a2c1278c"
+      "modified": "2026-12-09T21:25:30Z",
+      "sha256": "f0765adf2cb89073"
     },
     "configuration.md": {
       "modified": "2026-11-20T05:25:04Z",
       "sha256": "0d5753f8b9c8f450"
     },
     "credential-variables.md": {
-      "modified": "2026-11-20T05:18:26Z",
-      "sha256": "f7ee4cb0e049820d"
+      "modified": "2026-12-09T21:37:40Z",
+      "sha256": "5bab50ac93b19923"
     },
     "deployment-guide.md": {
       "modified": "2026-11-16T22:49:31Z",
