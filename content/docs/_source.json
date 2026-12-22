@@ -1,18 +1,18 @@
 {
   "repo": "sol1/rustguac",
-  "ref": "v1.15.4",
-  "commit": "8c0b405617bc45671830b1e4e50c08c8a8dca28e",
-  "version": "1.15.4",
-  "releaseDate": "2026-12-09T22:29:27Z",
-  "syncedAt": "2026-12-10T09:40:49.174Z",
+  "ref": "v1.15.5",
+  "commit": "5221235cae81227211b1dd0f02740938ee6c6f72",
+  "version": "1.15.5",
+  "releaseDate": "2026-12-22T20:55:13Z",
+  "syncedAt": "2026-12-22T21:59:02.016Z",
   "files": {
     "api.md": {
-      "modified": "2026-12-09T21:25:30Z",
-      "sha256": "f0765adf2cb89073"
+      "modified": "2026-12-22T19:53:54Z",
+      "sha256": "b2f2858d3da7a850"
     },
     "configuration.md": {
-      "modified": "2026-11-20T05:25:04Z",
-      "sha256": "0d5753f8b9c8f450"
+      "modified": "2026-12-22T19:58:43Z",
+      "sha256": "f68c38dcfde69113"
     },
     "credential-variables.md": {
       "modified": "2026-12-09T21:37:40Z",
@@ -27,8 +27,8 @@
       "sha256": "b066897cda9fb3b7"
     },
     "integrations.md": {
-      "modified": "2026-11-20T05:28:22Z",
-      "sha256": "5e0eddd708fc860a"
+      "modified": "2026-12-14T23:38:07Z",
+      "sha256": "dd13431ccdeb2f74"
     },
     "migration.md": {
       "modified": "2026-11-20T03:10:17Z",
@@ -59,12 +59,12 @@
       "sha256": "895870d6192992e8"
     },
     "roles-and-access-control.md": {
-      "modified": "2026-11-23T22:46:24Z",
-      "sha256": "842953a5885d0f91"
+      "modified": "2026-12-22T19:53:49Z",
+      "sha256": "32c32ec5c2bbd3c9"
     },
     "security.md": {
-      "modified": "2026-10-19T21:54:46Z",
-      "sha256": "99b9ffbf33c5d1aa"
+      "modified": "2026-12-22T19:53:49Z",
+      "sha256": "cd514373bf3792bd"
     },
     "spice-and-proxmox.md": {
       "modified": "2026-10-19T21:54:31Z",
