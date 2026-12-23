@@ -16,8 +16,8 @@ const GH = "https://github.com/sol1/rustguac";
 // Headline for the latest release on the home page pill. It only shows while `version`
 // matches the synced release's major.minor, so it never advertises an older release.
 export const release = {
-  version: "1.15",
-  headline: "One entry with several protocols, access rules per entry, pre-connect scripts and folder moves",
+  version: "1.16",
+  headline: "Web sessions in a container per session, Chromium or Firefox, with every request through rustguac's proxy",
 };
 
 /* Home page highlight cards (6-8). */
@@ -30,7 +30,7 @@ export const highlights = [
   {
     icon: "layers",
     title: "Seven session types",
-    text: "SSH, RDP, VNC, SPICE, Proxmox VE consoles, headless Chromium web sessions and per-user Docker VDI desktops, all in the browser with no client software.",
+    text: "SSH, RDP, VNC, SPICE, Proxmox VE consoles, Chromium or Firefox web sessions in a container per session, and per-user Docker VDI desktops, all in the browser with no client software.",
   },
   {
     icon: "vault",
@@ -128,12 +128,12 @@ export const protocols = [
   {
     key: "web",
     name: "Web",
-    text: "A real Chromium browser running headless on Xvnc on the server, streamed to the user's own browser.",
+    text: "A real browser, Chromium or Firefox, in its own container per session with no network: everything it loads goes through rustguac's filtering proxy. Streamed to the user's own browser.",
     bullets: [
-      "Native autofill from Vault credentials, so passwords never reach the user",
-      "Per-entry domain allowlisting and login scripts (CDP-based, e.g. Playwright)",
-      "Isolated profile per session, deleted when the session ends",
-      "Chromium managed policy blocks downloads, file dialogs, DevTools UI and extensions",
+      "Native autofill from Vault credentials, so passwords never reach the user (Chromium)",
+      "Per-entry domain allowlisting, enforced by the proxy, and login scripts (CDP-based, e.g. Playwright)",
+      "Container removed when the session ends; kept for a few minutes after a disconnect so a reconnect gets the same page",
+      "Internal CAs, kiosk mode and URL block lists per entry; Docker or Podman, or Chromium on the host",
     ],
   },
   {
@@ -342,9 +342,9 @@ export const featureGroups = [
       },
       {
         icon: "globe",
-        title: "Hardened Chromium",
-        text: "Web sessions run with Chromium's sandbox, a managed policy that blocks downloads, file dialogs and extensions, and a fresh profile per session.",
-        doc: "/docs/security/#web-session-hardening",
+        title: "Isolated web sessions",
+        text: "Each web session's browser runs in its own container with no network, as rustguac's uid with no capabilities and a read-only root. Its only way out is rustguac's proxy, which checks every connection.",
+        doc: "/docs/web-sessions/#container-hardening",
       },
       {
         icon: "scroll",
@@ -443,7 +443,7 @@ export const featureGroups = [
   {
     id: "web-vdi",
     title: "Web sessions and VDI desktops",
-    lead: "Two session types Apache Guacamole doesn't have: a locked-down browser on the server, and a Linux desktop per user on demand.",
+    lead: "Two session types Apache Guacamole doesn't have: a locked-down browser in a container per session, and a Linux desktop per user on demand.",
     items: [
       {
         icon: "globe",
@@ -454,7 +454,7 @@ export const featureGroups = [
       {
         icon: "search",
         title: "Domain allowlisting",
-        text: "Lock a web entry to specific domains (subdomains included). Everything else is blocked from resolving inside Chromium.",
+        text: "Lock a web entry to specific domains (subdomains included). rustguac's proxy refuses every other host, whatever the page or the user does.",
         doc: "/docs/web-sessions/#domain-allowlisting",
       },
       {
@@ -618,7 +618,7 @@ export const comparison = {
     },
     {
       label: "Web browser sessions",
-      a: "Headless Chromium on Xvnc, with autofill and domain allowlists",
+      a: "Chromium or Firefox in a container per session, with autofill and domain allowlists",
       b: "Not supported",
     },
     {
@@ -696,7 +696,7 @@ export const faqs = [
   },
   {
     q: "Which protocols does rustguac support?",
-    a: `rustguac supports seven session types: SSH, RDP, VNC, SPICE, Proxmox VE VM consoles, web browser sessions (headless Chromium on Xvnc) and VDI desktops (Docker containers running xrdp). SSH supports SFTP and ephemeral keys, and RDP supports Kerberos NLA, RemoteApp, H.264 passthrough and the GFX pipeline. Telnet and Kubernetes are not supported.`,
+    a: `rustguac supports seven session types: SSH, RDP, VNC, SPICE, Proxmox VE VM consoles, web browser sessions (Chromium or Firefox in a container per session) and VDI desktops (Docker containers running xrdp). SSH supports SFTP and ephemeral keys, and RDP supports Kerberos NLA, RemoteApp, H.264 passthrough and the GFX pipeline. Telnet and Kubernetes are not supported.`,
   },
   {
     q: "Do I need HashiCorp Vault to run rustguac?",
@@ -704,7 +704,11 @@ export const faqs = [
   },
   {
     q: "How do I install rustguac with Docker?",
-    a: `Run <code>docker run -d -p 8089:8089 sol1/rustguac:latest</code>, then read the one-time admin API key from the container logs. The image bundles guacd and serves HTTPS on port 8089 with a self-signed certificate each container generates on first start; put a volume on <code>/opt/rustguac/tls</code> to keep it, mount your own certificate there, or put a reverse proxy in front. The same image is on <code>ghcr.io/sol1/rustguac</code>. To keep your settings, bind-mount a <code>config.toml</code> to <code>/opt/rustguac/config.toml</code>. Web browser sessions also need the seccomp profile shipped in the image (<code>--security-opt seccomp=seccomp-chromium.json</code>), because Docker's default profile blocks Chromium's sandbox; see <a href="/docs/web-sessions/#running-under-docker">running under Docker</a>. The <a href="/docs/installation/#docker-compose-example">installation guide</a> has a Docker Compose example with volumes for data and recordings.`,
+    a: `Run <code>docker run -d -p 8089:8089 sol1/rustguac:latest</code>, then read the one-time admin API key from the container logs. The image bundles guacd and serves HTTPS on port 8089 with a self-signed certificate each container generates on first start; put a volume on <code>/opt/rustguac/tls</code> to keep it, mount your own certificate there, or put a reverse proxy in front. The same image is on <code>ghcr.io/sol1/rustguac</code>. To keep your settings, bind-mount a <code>config.toml</code> to <code>/opt/rustguac/config.toml</code>. Web browser sessions start a browser container per session through the host's Docker, so for those also mount <code>/var/run/docker.sock</code>, add the host's docker group with <code>--group-add</code> and mount <code>/run/rustguac/web</code> at the same path; see <a href="/docs/installation/#option-c-docker">Docker</a>. The <a href="/docs/installation/#docker-compose-example">installation guide</a> has a Docker Compose example with volumes for data and recordings.`,
+  },
+  {
+    q: "What changes for web sessions when I upgrade to 1.16?",
+    a: `Web sessions run in a container per session by default, even with no <code>[web]</code> section in <code>config.toml</code>, so the rustguac machine needs Docker or Podman, or <code>[web] default_mode = "host"</code> to keep running Chromium on the host as before. There is no automatic fallback. In container mode <code>web_allowed_networks</code> applies to every connection a page makes, not only the entry's URL, so an internal app that loads from a public CDN or signs in through a cloud identity provider may need more networks allowed. Read <a href="/docs/web-sessions/#upgrading-from-115-or-earlier">Upgrading from 1.15 or earlier</a> before upgrading a server that runs web sessions.`,
   },
   {
     q: "Do I need to do anything about the Docker image TLS key advisory?",
@@ -801,14 +805,18 @@ export const quickstart = [
     code: [
       "docker pull sol1/rustguac:latest",
       "",
-      "# Web sessions need the image's seccomp profile for Chromium's sandbox",
-      "docker run --rm --entrypoint cat sol1/rustguac:latest /opt/rustguac/seccomp-chromium.json > seccomp-chromium.json",
-      "docker run -d --name rustguac -p 8089:8089 --security-opt seccomp=seccomp-chromium.json sol1/rustguac:latest",
+      "# Web sessions start a browser container per session through the host's Docker",
+      "sudo install -d -m 0700 -o $(docker run --rm --entrypoint id sol1/rustguac:latest -u rustguac) /run/rustguac/web",
+      "docker run -d --name rustguac -p 8089:8089 \\",
+      "  -v /var/run/docker.sock:/var/run/docker.sock \\",
+      "  --group-add $(getent group docker | cut -d: -f3) \\",
+      "  -v /run/rustguac/web:/run/rustguac/web \\",
+      "  sol1/rustguac:latest",
       "",
       "# First start prints a one-time admin API key",
       "docker logs rustguac",
     ].join("\n"),
-    note: "Serves HTTPS on port 8089 with a self-signed certificate generated on first start: put a volume on /opt/rustguac/tls to keep it, or mount your own there. Also on ghcr.io/sol1/rustguac. Bind-mount config.toml to /opt/rustguac/config.toml to keep settings. For VDI, also mount /var/run/docker.sock and add the docker group.",
+    note: "Serves HTTPS on port 8089 with a self-signed certificate generated on first start: put a volume on /opt/rustguac/tls to keep it, or mount your own there. Also on ghcr.io/sol1/rustguac. Bind-mount config.toml to /opt/rustguac/config.toml to keep settings. The socket, docker group and /run/rustguac/web are for web sessions and VDI; leave them out for SSH, RDP, VNC and SPICE only. The socket gives rustguac control of the host's Docker.",
   },
   {
     id: "deb",

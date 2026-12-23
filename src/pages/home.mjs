@@ -60,7 +60,7 @@ const targets = [
   ["desktop", "VNC server", "KVM, IPMI, VMs"],
   ["cpu", "SPICE server", "libvirt / QEMU"],
   ["server", "Proxmox VE", "VM console via API"],
-  ["globe", "Xvnc + Chromium", "web sessions"],
+  ["globe", "Browser container", "web sessions"],
   ["container", "Docker + xrdp", "VDI desktops"],
 ];
 const architecture = `

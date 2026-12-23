@@ -121,7 +121,7 @@ export function softwareNode() {
       "Browser-based SSH with SFTP file transfer and ephemeral keypair auth",
       "RDP with Kerberos NLA, RemoteApp/RAIL, H.264 passthrough and the GFX pipeline",
       "VNC, SPICE and Proxmox VE VM consoles",
-      "Web browser sessions: headless Chromium on Xvnc with autofill and domain allowlisting",
+      "Web browser sessions: Chromium or Firefox in a container per session, filtering proxy, autofill and domain allowlisting",
       "VDI desktop containers: ephemeral Docker desktops per user",
       "OIDC single sign-on with built-in and custom roles and group mapping",
       "Connection credentials stored in HashiCorp Vault or OpenBao, never sent to the browser",
