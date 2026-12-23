@@ -53,6 +53,7 @@ jobs:
           tag="${INPUT_REF:-$(gh release view -R "$UPSTREAM" --json tagName --jq .tagName)}"
           current="$(node -p 'require("./content/docs/_source.json").ref')"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "from=$current" >> "$GITHUB_OUTPUT"
           if [ "$tag" = "$current" ]; then
             echo "Site is already on $tag."
           else
@@ -67,15 +68,21 @@ jobs:
 
       - name: Sync docs
         if: steps.release.outputs.sync
-        run: node scripts/sync-docs.mjs --ref "${{ steps.release.outputs.tag }}"
+        run: |
+          set -o pipefail
+          node scripts/sync-docs.mjs --ref "${{ steps.release.outputs.tag }}" 2>&1 | tee -a sync.log
 
       - name: Build and check at a domain root and under a subpath
         if: steps.release.outputs.sync
+        # build.log feeds the build warnings on the content review; sync.log keeps
+        # everything, for the failure issue.
         run: |
+          set -o pipefail
           for url in https://sol1.github.io/rustguac-website http://127.0.0.1:8080; do
-            SITE_URL="$url" node scripts/build.mjs 2>&1 | tee -a build.log
-            node scripts/check.mjs
-            npx --yes html-validate@9 "dist/**/*.html"
+            echo "== $url" | tee -a sync.log
+            SITE_URL="$url" node scripts/build.mjs 2>&1 | tee -a build.log | tee -a sync.log
+            node scripts/check.mjs 2>&1 | tee -a sync.log
+            npx --yes html-validate@9 "dist/**/*.html" 2>&1 | tee -a sync.log
           done
 
       - name: Commit to main and deploy
@@ -95,7 +102,17 @@ jobs:
         if: steps.release.outputs.sync
         env:
           TAG: ${{ steps.release.outputs.tag }}
+          FROM: ${{ steps.release.outputs.from }}
         run: |
+          # Every release after the one the site was on, up to and including $TAG,
+          # so a release published between two runs still comes up for review.
+          newer() { [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -n1)" = "$1" ]; }
+          releases=""
+          for t in $(gh release list -R "$UPSTREAM" --exclude-drafts --exclude-pre-releases --limit 100 --json tagName --jq '.[].tagName'); do
+            if [ -n "$FROM" ] && newer "$t" "$FROM" && ! newer "$t" "$TAG"; then releases="$releases $t"; fi
+          done
+          releases="$(printf '%s\n' $releases "$TAG" | sort -uV | xargs)"
+
           version="${TAG#v}"
           minor="$(echo "$version" | cut -d. -f1,2)"
           headline="$(node --input-type=module -e 'const m = await import("./src/content.mjs"); console.log(m.release?.version ?? "")')"
@@ -105,7 +122,14 @@ jobs:
             echo
             echo "The docs, version and release date are synced and deployed. Left for the next content refresh:"
             echo
-            echo "- [ ] Read the [release notes](https://github.com/$UPSTREAM/releases/tag/$TAG) and update copy in \`src/content.mjs\` for new or changed features."
+            if [ "$releases" = "$TAG" ]; then
+              echo "- [ ] Read the [release notes](https://github.com/$UPSTREAM/releases/tag/$TAG) and update copy in \`src/content.mjs\` for new or changed features."
+            else
+              echo "- [ ] Read the release notes of every release since $FROM and update copy in \`src/content.mjs\` for new or changed features:"
+              for t in $releases; do
+                echo "  - [ ] [$t](https://github.com/$UPSTREAM/releases/tag/$t)"
+              done
+            fi
             if [ "$headline" != "$minor" ]; then
               echo "- [ ] Set \`release\` in \`src/content.mjs\` to the $minor headline. Until then the home page pill reads \"Release notes\"."
             fi
@@ -144,11 +168,39 @@ jobs:
         env:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
+          # The failing lines from our own steps: check.mjs marks each with ✗.
+          # Without any, the last 30 lines; without sync.log, the run failed
+          # before the sync started.
+          if [ -s sync.log ]; then
+            grep '✗' sync.log | sort -u | head -n 50 > failure.txt || true
+            [ -s failure.txt ] || tail -n 30 sync.log > failure.txt
+          else
+            echo "The run failed before the docs sync started; see the run log." > failure.txt
+          fi
+          {
+            echo "The release sync failed in [run $GITHUB_RUN_ID]($RUN_URL):"
+            echo
+            echo '```'
+            cat failure.txt
+            echo '```'
+          } > failure.md
+
           title="Release sync failed"
           open="$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')"
-          if [ -n "$open" ]; then
-            echo "Issue #$open is already open for a failed sync."
+          if [ -z "$open" ]; then
+            {
+              cat failure.md
+              echo
+              echo "Fix the cause, re-run it from the Actions tab (or wait for the next hourly run), then close this issue."
+            } > body.md
+            gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --assignee "$NOTIFY" --body-file body.md
+            exit 0
+          fi
+          # Already open: comment only when the cause differs from the last one
+          # reported, so a new failure doesn't hide behind an old issue.
+          gh issue view "$open" -R "$GITHUB_REPOSITORY" --json body,comments --jq '([.body] + [.comments[].body]) | last' > last.md
+          if python3 -c 'import sys; sys.exit(0 if open("failure.txt").read().strip() in open("last.md").read() else 1)'; then
+            echo "Issue #$open already reports this failure."
           else
-            gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --assignee "$NOTIFY" \
-              --body "The release sync failed in [run $GITHUB_RUN_ID]($RUN_URL). Fix the cause, re-run it from the Actions tab (or wait for the next hourly run), then close this issue."
+            gh issue comment "$open" -R "$GITHUB_REPOSITORY" --body-file failure.md
           fi
