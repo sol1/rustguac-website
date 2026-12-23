@@ -1,18 +1,18 @@
 {
   "repo": "sol1/rustguac",
-  "ref": "v1.15.5",
-  "commit": "5221235cae81227211b1dd0f02740938ee6c6f72",
-  "version": "1.15.5",
-  "releaseDate": "2026-12-22T20:55:13Z",
-  "syncedAt": "2026-12-22T21:59:02.016Z",
+  "ref": "v1.16.0",
+  "commit": "85e0ac4e89688db4b5c85a429c1da00548b81538",
+  "version": "1.16.0",
+  "releaseDate": "2026-12-23T00:33:41Z",
+  "syncedAt": "2026-12-23T02:01:43.446Z",
   "files": {
     "api.md": {
       "modified": "2026-12-22T19:53:54Z",
       "sha256": "b2f2858d3da7a850"
     },
     "configuration.md": {
-      "modified": "2026-12-22T19:58:43Z",
-      "sha256": "f68c38dcfde69113"
+      "modified": "2026-12-23T00:12:51Z",
+      "sha256": "29fe0ecc2f9f8267"
     },
     "credential-variables.md": {
       "modified": "2026-12-09T21:37:40Z",
@@ -23,8 +23,8 @@
       "sha256": "9ac315743ce1bbcd"
     },
     "installation.md": {
-      "modified": "2026-11-18T20:40:56Z",
-      "sha256": "b066897cda9fb3b7"
+      "modified": "2026-12-22T22:56:32Z",
+      "sha256": "96b263ea28d2b0a1"
     },
     "integrations.md": {
       "modified": "2026-12-14T23:38:07Z",
@@ -39,8 +39,8 @@
       "sha256": "96bd0de4bd991008"
     },
     "overview.md": {
-      "modified": "2026-11-20T05:01:59Z",
-      "sha256": "f4bc7cb2f4cffc33"
+      "modified": "2026-12-15T22:48:33Z",
+      "sha256": "54bc4e03732bc509"
     },
     "rdp-h264.md": {
       "modified": "2026-08-26T23:27:33Z",
@@ -63,8 +63,8 @@
       "sha256": "32c32ec5c2bbd3c9"
     },
     "security.md": {
-      "modified": "2026-12-22T19:53:49Z",
-      "sha256": "cd514373bf3792bd"
+      "modified": "2026-12-23T00:12:51Z",
+      "sha256": "7d8f7f1eca5a14c7"
     },
     "spice-and-proxmox.md": {
       "modified": "2026-10-19T21:54:31Z",
@@ -79,8 +79,8 @@
       "sha256": "4a781de57f1bdaad"
     },
     "web-sessions.md": {
-      "modified": "2026-10-19T21:56:37Z",
-      "sha256": "264792dcada5c610"
+      "modified": "2026-12-23T00:12:51Z",
+      "sha256": "91b9e411c7cfa527"
     }
   }
 }
